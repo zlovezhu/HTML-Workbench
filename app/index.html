@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>HTML Workbench</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">HTML Workbench</div>
+  <div class="actions">
+    <button class="btn" id="btn-import">导入 HTML</button>
+    <input id="file-input" type="file" accept=".html,.htm,text/html" hidden />
+    <button class="btn" id="btn-sample">载入示例</button>
+    <span class="sep"></span>
+    <div class="mode-switch" role="tablist" aria-label="模式切换">
+      <button class="mode-btn on" id="mode-edit" data-mode="edit" title="编辑模式：可点选元素">编辑</button>
+      <button class="mode-btn" id="mode-preview" data-mode="preview" title="预览模式：HTML 原生交互">预览</button>
+    </div>
+    <span class="sep"></span>
+    <button class="btn" id="btn-undo" title="撤销 Ctrl+Z">撤销</button>
+    <button class="btn" id="btn-redo" title="重做 Ctrl+Y">重做</button>
+    <span class="sep"></span>
+    <button class="btn primary" id="btn-export">导出 HTML</button>
+    <button class="btn" id="btn-export-pdf">导出 PDF</button>
+  </div>
+</header>
+
+<main class="workbench">
+  <section class="canvas">
+    <div id="empty-state" class="empty">
+      <div class="empty-card">
+        <h1>打开 HTML，直接改</h1>
+        <p>导入一份 HTML 文件，就可以点选元素、编辑文字、调整样式，改完导出干净的 HTML。</p>
+        <div class="empty-actions">
+          <button class="btn primary" id="btn-import-2">导入 HTML</button>
+          <button class="btn" id="btn-sample-2">载入示例</button>
+        </div>
+        <ul class="empty-tips">
+          <li>单击选中元素，双击进入文本编辑</li>
+          <li>右侧面板调整文字、颜色、间距、边框</li>
+          <li>Delete 删除元素，Ctrl+Z 撤销，Ctrl+Y 重做</li>
+        </ul>
+      </div>
+    </div>
+    <iframe id="stage" sandbox="allow-same-origin allow-modals" hidden></iframe>
+  </section>
+
+  <aside class="inspector" id="inspector" hidden>
+    <div class="ins-header">
+      <span class="ins-tag" id="ins-tag">—</span>
+      <span class="ins-path" id="ins-path"></span>
+    </div>
+
+    <details class="grp" open>
+      <summary>文字</summary>
+      <div class="row">
+        <label>文字颜色</label>
+        <input type="color" data-css="color" />
+        <input type="text" data-css="color" class="hex" placeholder="#000" />
+      </div>
+      <div class="row">
+        <label>字号</label>
+        <input type="number" data-css="font-size" data-unit="px" min="8" max="200" />
+        <span class="unit">px</span>
+      </div>
+      <div class="row">
+        <label>字重</label>
+        <select data-css="font-weight">
+          <option value="">默认</option>
+          <option value="300">300 细</option>
+          <option value="400">400 常规</option>
+          <option value="500">500 中</option>
+          <option value="600">600 半粗</option>
+          <option value="700">700 粗体</option>
+          <option value="800">800 特粗</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>对齐</label>
+        <div class="seg" data-css="text-align">
+          <button data-val="left">左</button>
+          <button data-val="center">居中</button>
+          <button data-val="right">右</button>
+          <button data-val="justify">两端</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>行高</label>
+        <input type="number" data-css="line-height" step="0.1" min="0.8" max="3" />
+      </div>
+    </details>
+
+    <details class="grp" open>
+      <summary>背景与边框</summary>
+      <div class="row">
+        <label>背景色</label>
+        <input type="color" data-css="background-color" />
+        <input type="text" data-css="background-color" class="hex" placeholder="#fff" />
+      </div>
+      <div class="row">
+        <label>边框</label>
+        <input type="number" data-css="border-width" data-unit="px" min="0" max="20" />
+        <span class="unit">px</span>
+        <input type="color" data-css="border-color" />
+      </div>
+      <div class="row">
+        <label>圆角</label>
+        <input type="number" data-css="border-radius" data-unit="px" min="0" max="200" />
+        <span class="unit">px</span>
+      </div>
+    </details>
+
+    <details class="grp">
+      <summary>间距与尺寸</summary>
+      <div class="row">
+        <label>内边距</label>
+        <input type="number" data-css="padding" data-unit="px" min="0" max="200" />
+        <span class="unit">px</span>
+      </div>
+      <div class="row">
+        <label>外边距</label>
+        <input type="number" data-css="margin" data-unit="px" min="0" max="200" />
+        <span class="unit">px</span>
+      </div>
+      <div class="row">
+        <label>宽度</label>
+        <input type="text" data-css="width" placeholder="auto / 200px / 50%" />
+      </div>
+      <div class="row">
+        <label>高度</label>
+        <input type="text" data-css="height" placeholder="auto / 200px" />
+      </div>
+    </details>
+
+    <details class="grp">
+      <summary>操作</summary>
+      <div class="row btns">
+        <button class="btn small" id="op-duplicate">复制一份</button>
+        <button class="btn small" id="op-up">上移</button>
+        <button class="btn small" id="op-down">下移</button>
+      </div>
+      <div class="row btns">
+        <button class="btn small danger" id="op-delete">删除</button>
+        <button class="btn small" id="op-clear-style">清除内联样式</button>
+      </div>
+    </details>
+  </aside>
+</main>
+
+<footer class="statusbar">
+  <span id="status-path">未打开文件</span>
+  <span class="grow"></span>
+  <span id="status-mode" class="status-mode">编辑模式</span>
+  <span id="status-hint">单击选中 · 双击编辑文字 · Delete 删除 · Ctrl+Z 撤销</span>
+</footer>
+
+<!-- 导入弹窗：支持文件选择 / 拖入 / 粘贴代码 -->
+<div class="modal" id="paste-modal" hidden>
+  <div class="modal-card">
+    <h3>导入 HTML</h3>
+    <div class="import-tabs">
+      <button class="tab on" data-tab="file">上传文件</button>
+      <button class="tab" data-tab="paste">粘贴代码</button>
+    </div>
+
+    <div class="tab-pane" data-pane="file">
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">📄</div>
+        <div class="dz-title">拖入 .html 文件到此处</div>
+        <div class="dz-or">或</div>
+        <button class="btn primary" id="dz-pick">选择本地文件</button>
+        <div class="dz-hint">支持 .html / .htm 文件，UTF-8 编码</div>
+      </div>
+    </div>
+
+    <div class="tab-pane" data-pane="paste" hidden>
+      <textarea id="paste-area" placeholder="在这里粘贴一段 HTML，可以是完整文档或片段..."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="paste-cancel">取消</button>
+      <button class="btn primary" id="paste-ok" hidden>载入</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
